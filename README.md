@@ -1,6 +1,6 @@
 # dsh-plugins
 
-一组 DeepSeek Harness 本地插件，包含 12 个独立安装的 Cordis bundle，覆盖信息同步、内容检索、个人待办、通知推送与界面扩展。
+一组 DeepSeek Harness 本地插件，包含 13 个独立安装的 Cordis bundle，覆盖信息同步、内容检索、个人待办、通知推送与界面扩展。
 
 ## 插件一览
 
@@ -9,9 +9,10 @@
 | [`bilibili`](./bilibili/) | `dsh-bilibili` | 哔哩哔哩 | 4 | 插件页 | 同步 B 站观看历史、收藏与动态到本地检索 |
 | [`deepxiv`](./deepxiv/) | `dsh-deepxiv` | DeepXiv | 2 | 插件页 | 检索并精读 arXiv、bioRxiv、medRxiv 与 PMC 论文 |
 | [`file-memory`](./file-memory/) | `dsh-file-memory` | 记忆 | — | 左侧栏 | 使用 Markdown 文件保存与编辑长期记忆 |
-| [`magpie-quota`](./magpie-quota/) | `dsh-magpie-quota` | Magpie 额度 | — | 右侧栏 | 在右侧栏显示 Magpie 额度（依赖 `dsh-better-sidebar`） |
+| [`magpie-quota`](./magpie-quota/) | `dsh-magpie-quota` | Magpie 额度 | — | 右侧栏 | 在右侧栏显示 Magpie 额度 |
 | [`notify`](./notify/) | `dsh-notify` | 通知 | 1 | 插件页 | 通过 PushPlus 推送消息到手机，并提供 `notify` 服务 |
 | [`outlook`](./outlook/) | `dsh-outlook` | Outlook 邮件 | 5 | 插件页 | 同步 Outlook 邮件到本地检索，支持确认发信 |
+| [`session-import`](./session-import/) | `dsh-session-import` | 会话导入 | — | 左侧栏 | 将 agy 与 pi 的历史会话同步为 DSH 会话；转换层复用 dsh-chat-import 的 agy/pi 转换器，保留工具链、压缩检查点、预算裁剪与增量重导 |
 | [`stock`](./stock/) | `dsh-stock` | 股票行情 | 12 | — | 查询沪深、港股、美股行情、财务、新闻与宏观数据 |
 | [`taobao`](./taobao/) | `dsh-taobao` | 网上购物助手 | 4 | — | 比对淘宝、京东、拼多多等平台商品价格 |
 | [`user-todo`](./user-todo/) | `dsh-user-todo` | 日历与待办 | 5 | 左侧栏 | 跨会话个人待办清单与月历，支持到期推送 |
@@ -21,7 +22,7 @@
 
 - **插件页**：左侧栏「插件」中选中对应插件后显示的详情与设置页。
 - **左侧栏**：直接从左侧栏打开的独立面板（记忆、日历与待办）。
-- **右侧栏**：右侧标签栏页面（`magpie-quota` 依赖 `dsh-better-sidebar` 提供的扩展点）。
+- **右侧栏**：DSH 自带右侧标签栏页面。
 
 `user-todo` 的到期提醒可通过 `notify` 推送至手机，但两者互不强制依赖：未安装 `notify` 时提醒仅记录在本地。
 
@@ -78,6 +79,7 @@
 | --- | --- | --- |
 | `bilibili` | `$DSH_HOME/storages/bilibili/` | JSON 文件 |
 | `outlook` | `$DSH_HOME/storages/outlook/outlook.db` | SQLite + FTS5 |
+| `session-import` | `$DSH_HOME/session-import/state.json`、`backups/` | JSON 映射表 + Session 日志备份 |
 | `user-todo` | `$DSH_HOME/storages/user_todo.json` | JSON 文件 |
 | `wechat` | `$DSH_HOME/wechat/wechat.db`、`$DSH_HOME/wechat/batches/` | SQLite + 导出批次 |
 | `file-memory` | `$DSH_HOME/memory/` | Markdown 文件 |

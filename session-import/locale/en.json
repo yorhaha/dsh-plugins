@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session import",
+    "description": "Sync agy and pi session history into DeepSeek Harness with a durable source mapping that overwrites or switches on source changes."
+  }
+}

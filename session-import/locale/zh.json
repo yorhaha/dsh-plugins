@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "会话导入",
+    "description": "把 agy 与 pi 的历史会话同步为 DeepSeek Harness 会话，自动维护来源映射，可在源变化后覆盖或切换。"
+  }
+}

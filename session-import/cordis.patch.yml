@@ -1,0 +1,54 @@
+# dsh-session-import bundle patch: mounts the agy/pi Session importer and its
+# sidebar page.
+#
+# The row id and package name must stay unique in the Loader graph. The three
+# file locations live under $DSH_HOME so the ledger and backups are shared by
+# every process and workspace that launches this profile. Source roots default
+# to the places the two CLIs write; override them here for a non-standard
+# installation or a test fixture.
+- insert:
+    - id: session-import
+      name: 'dsh-session-import'
+      config:
+        # Master switch. When false the plugin registers nothing.
+        enabled: true
+        # agy CLI data directory: conversations/*.db + conversation_summaries.db.
+        agyRoot: '~/.gemini/antigravity-cli'
+        # pi session directory: one JSONL file per session.
+        piRoot: '~/.pi/agent/sessions'
+        # Durable mapping table and last-sync result.
+        statePath: !!js dshHomePath('session-import', 'state.json')
+        # Old Session artifacts moved here before an in-place rewrite.
+        backupDir: !!js dshHomePath('session-import', 'backups')
+        # Workspace used when a source cwd no longer exists.
+        fallbackWorkspace: !!js dshHomePath('session-import', 'workspace')
+        # Keep at or below the session-title service's own maxTitleBytes.
+        maxTitleBytes: 120
+        # Newest source Sessions considered in one full sync, per source.
+        maxSessionsPerSource: 5000
+        # Optional context budget in tokens. Omit to resolve dynamically from
+        # the default model's window (same chain as dsh-chat-import).
+        # contextBudget: 550000
+        # Store source images through the host attachment service. When false,
+        # images degrade to placeholders instead of writing bytes into logs.
+        storeImages: true
+        # fullHistory: true imports pi compaction sources without native
+        # compaction checkpoints (the model sees the full surface).
+        fullHistory: false
+        # restamp: true anchors the earliest event at now; 'end' anchors the
+        # latest event at now (keeps the copy at the top without future times).
+        restamp: false
+        # Workspace grouping: 'auto' follows each source cwd, 'dedicated'
+        # groups every import into workspaceDir.
+        workspaceMode: 'auto'
+        # Required when workspaceMode is 'dedicated'.
+        # workspaceDir: !!js dshHomePath('session-import', 'imports')
+        # Cross-machine cwd rewrite, longest prefix wins; '..' is refused.
+        # cwdRemap:
+        #   - from: 'D:/work'
+        #     to: '/Users/me/work'
+        # pi tool calls/results are mapped through the vendored converter.
+        includePiToolCalls: true
+        prefixes:
+          agy: '[agy]'
+          pi: '[pi]'

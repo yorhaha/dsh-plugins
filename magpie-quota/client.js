@@ -7,12 +7,13 @@
  *
  * ## Where the page lives
  *
- * The right sidebar is a tab pane. Its one plugin-facing extension point is the
- * `ctx.betterSidebar` service published by `dsh-better-sidebar`: a type
- * registered through `registerTab` also lands in the native right Sidebar's
- * new-tab list. That service is a hard dependency here — declared in `inject`,
- * so a profile without it loads this plugin and registers nothing, rather than
- * showing the same numbers somewhere the person did not ask for.
+ * The right sidebar is a tab pane built into the Web client. A page type
+ * registers its static face with `ctx.sidebarRightTabs` and its body in the
+ * keyed `sidebar.right.pane.tab` slot; the same type's guide entry is what
+ * lists "Magpie Quotas" in the panel's new-tab page. Both services are part of
+ * the Web client, so no third-party sidebar bundle is needed — declared in
+ * `inject`, so a profile without them loads this plugin and registers nothing,
+ * rather than showing the same numbers somewhere the person did not ask for.
  *
  * ## Styling
  *
@@ -39,6 +40,9 @@ window.__ModuleLoader__.load({
 
     /** The right-sidebar tab type this plugin registers. */
     const TAB_ID = 'dsh-magpie-quota'
+
+    /** The tab kind; both the body seat and an `openTab` call name it. */
+    const TAB_KIND = 'magpie-quota'
 
     /** The class the header's button hangs its hover and focus rules from. */
     const BUTTON_CLASS = 'magpie-quota-btn'
@@ -127,10 +131,11 @@ window.__ModuleLoader__.load({
     /**
      * Theme tokens this page draws with.
      *
-     * These are DSH's own design tokens, the same ones `dsh-better-sidebar`'s
-     * panels use, so this page inherits the shell's type scale, elevation
-     * steps, and hover fills instead of approximating them. Every `var()` keeps
-     * a plain fallback: a renamed token degrades the look, never the layout.
+     * These are DSH's own design tokens, the same ones the right sidebar's
+     * built-in panels use, so this page inherits the shell's type scale,
+     * elevation steps, and hover fills instead of approximating them. Every
+     * `var()` keeps a plain fallback: a renamed token degrades the look, never
+     * the layout.
      */
     const TOKEN = {
       base: 'var(--dsw-alias-bg-base, transparent)',
@@ -393,17 +398,17 @@ window.__ModuleLoader__.load({
     /**
      * The page's styles.
      *
-     * The vocabulary is `dsh-better-sidebar`'s own, because this page renders
-     * inside its pane and must not look like a foreign widget: the `--dsw-font-*`
-     * shorthand tokens for every piece of type, the `bg-base` → `bg-layer-1` →
-     * `bg-layer-3` elevation steps for surfaces, `border-l1` hairlines for
-     * separation, `interactive-bg-hover` for anything clickable, and pill radii
-     * for magnitude bars. Each `var()` carries a plain fallback so a token this
-     * deployment does not define degrades to a legible value rather than to an
-     * unstyled element.
+     * The vocabulary is the right sidebar's own, because this page renders
+     * inside its pane and must not look like a foreign widget: the
+     * `--dsw-font-*` shorthand tokens for every piece of type, the `bg-base` →
+     * `bg-layer-1` → `bg-layer-3` elevation steps for surfaces, `border-l1`
+     * hairlines for separation, `interactive-bg-hover` for anything clickable,
+     * and pill radii for magnitude bars. Each `var()` carries a plain fallback
+     * so a token this deployment does not define degrades to a legible value
+     * rather than to an unstyled element.
      *
-     * The layout follows their sidebar panels: a fixed 36px header row that does
-     * not scroll, above a body that owns the scrolling, with full-bleed hairline
+     * The layout follows the sidebar's built-in panels: a fixed 36px header row
+     * that does not scroll, above a body that owns the scrolling, with full-bleed hairline
      * separators inside each card.
      */
     const styles = {
@@ -718,9 +723,9 @@ window.__ModuleLoader__.load({
 
     /** The right-sidebar page: a fixed header, then every account and window. */
     function MagpieTab(props) {
-      // `visible` is "this tab is active AND the panel is open". Older hosts
-      // pass nothing, and an absent prop must mean visible, not hidden.
-      const active = !props || props.visible !== false
+      // `tab.visible` is "this tab is active AND the panel is open"; the slot
+      // framework binds it to the current occurrence.
+      const active = props.useTabInfo().tab.visible
       const { snapshot, manual, refresh } = useQuotas(active)
       const data = snapshot.data
       const accounts = data === null || !Array.isArray(data.accounts) ? [] : data.accounts
@@ -769,13 +774,13 @@ window.__ModuleLoader__.load({
       /**
        * Hard dependencies.
        *
-       * `betterSidebar` is the right sidebar's only plugin-facing extension
-       * point, and this plugin's whole result is a page there. Declaring it
-       * rather than probing for it means a profile without that bundle loads
-       * this one and registers nothing — visible in the Plugins page, instead
-       * of a page that quietly never appears somewhere else.
+       * `sidebarRightTabs` owns the tab-type registry and `slots` hosts the
+       * keyed body seat; both ship with the Web client. Declaring them rather
+       * than probing means a profile without them loads this plugin and
+       * registers nothing — visible in the Plugins page, instead of a page
+       * that quietly never appears somewhere else.
        */
-      inject: ['locale', 'betterSidebar'],
+      inject: ['locale', 'slots', 'sidebarRightTabs'],
       apply(ctx) {
         translate = ctx.locale.bind(NS)
         ctx.effect(
@@ -783,18 +788,37 @@ window.__ModuleLoader__.load({
           'magpie-quota: dictionaries',
         )
         ctx.effect(
-          () => ctx.betterSidebar.registerTab({
+          () => ctx.sidebarRightTabs.register({
             id: TAB_ID,
+            kind: TAB_KIND,
             // Thunks, so a language change re-resolves the label without
             // re-registering the tab type.
             title: () => translate('title'),
-            description: () => translate('tabDescription'),
-            icon: size => h(QuotaGlyph, { size }),
-            order: 60,
-            single: true,
-            component: MagpieTab,
+            guide: [{
+              id: 'open',
+              order: 60,
+              title: () => translate('title'),
+              description: () => translate('tabDescription'),
+              icon: QuotaGlyph,
+            }],
           }),
-          'magpie-quota: right sidebar page',
+          'magpie-quota: right sidebar tab type',
+        )
+        ctx.effect(
+          () => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+            name: 'sidebar.right.pane.tab',
+            key: TAB_ID,
+            locale: NS,
+          }, MagpieTab)),
+          'magpie-quota: right sidebar body',
+        )
+        ctx.effect(
+          () => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+            name: 'sidebar.right.pane.tab.title',
+            key: TAB_ID,
+            locale: NS,
+          }, () => translate('title'))),
+          'magpie-quota: right sidebar title',
         )
       },
     }
